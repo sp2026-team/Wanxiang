@@ -7,7 +7,8 @@
 ## 1. 运行环境与依赖版本
 
 - **实测操作系统**：macOS (arm64 / Apple Silicon)
-- **实测 Python 版本**：Python 3.9.6（代码完全兼容 Python 3.9–3.12，无版本特定语法）
+- **推荐 Python 版本**：Python `3.11` 或 `3.12` 配合同目录固定版本清单 [`requirements.txt`](requirements.txt)（同时已在 Python `3.9.6` 上离线复现通过）
+- **Python 3.13 说明**：`numpy==2.0.2` 与 `scipy==1.13.1` 未提供 `cp313` 预编译 wheel；在 Python `3.13` 环境下应安装对应新版依赖（已在 Python `3.13.18` + `numpy 2.5.5` + `pandas 3.1.2` + `scipy 1.18.1` + `scikit-learn 1.10.0` 上离线复测通过，结果一致）
 - **核心运行依赖（`run.py` + `solution.py` 盲测与本地验证必需）**：
   - `numpy == 2.0.2`
   - `pandas == 2.3.3`
@@ -18,10 +19,16 @@
 
 完整清单见同目录 [`requirements.txt`](requirements.txt)。建议使用独立虚拟环境安装：
 
+```powershell
+# Windows PowerShell（仓库根目录）
+python -m venv .venv_task3
+.\.venv_task3\Scripts\python.exe -m pip install -r homework/task3/requirements.txt
+```
+
 ```bash
+# macOS / Linux（仓库根目录）
 python3 -m venv .venv_task3
-source .venv_task3/bin/activate
-pip install -r homework/task3/requirements.txt
+./.venv_task3/bin/python -m pip install -r homework/task3/requirements.txt
 ```
 
 ---
@@ -38,10 +45,10 @@ pip install -r homework/task3/requirements.txt
 
 `solution.py` 中所有涉及随机初始化的步骤均已显式固定随机种子：
 
-- **全局随机种子**：`RANDOM_SEED = 42`（定义于 `solution.py` 第 27 行）
+- **全局随机种子**：`RANDOM_SEED = 42`（常量定义于 `solution.py` 顶部）
   - 用于无监督高斯 HMM 参数初始化的 `KMeans(n_clusters=3, n_init=20, random_state=42)`；
-  - 用于 NWP 判别式似然比分类器的 `LogisticRegression(max_iter=500, random_state=42)`（默认 L2 正则强度 1.0，兼容 `scikit-learn` 1.6–1.10+ 且无废弃参数警告；含内部 4 折时间块交叉验证校准温度 $\tau$）。
-- 其余步骤（晴空几何优化、NOCT 物理曲线 L1 拟合、Baum-Welch EM、前向滤波、Huber 日内回归、混合高斯后验中位数二分求解）均为确定性算法。多次重复运行 `python run.py` 结果逐位一致。
+  - 用于 NWP 判别式似然比分类器的 `LogisticRegression(max_iter=500, random_state=42)`（默认 L2 正则强度 1.0，已在 `scikit-learn` 1.6.1 与 1.10.0 实测通过；含固定训练集 HMM 后的 4 折时间块交叉校准以选定似然缩放系数 $\tau$）。
+- 其余步骤（晴空几何优化、三参数物理曲线 L1 拟合、Baum-Welch EM、前向滤波、Huber 日内回归、混合高斯后验中位数二分求解）均为确定性算法。相同环境下重复运行 `run.py` 结果在浮点精度内一致。
 
 ---
 
@@ -61,16 +68,16 @@ SeasonalNaive validation nMAE = 2.4727%
 solution validation nMAE = 1.3970%
 ```
 
-### 4.2 教师端正式盲测接口自测（CLI 模式）
+### 4.2 教师端正式盲测接口自测（CLI 模式，普通复现无需执行）
 
-原版 `run.py` 未做任何修改，完全支持正式盲测命令行调用：
+原版 `run.py` 未做任何修改，支持正式盲测命令行调用：
 
 ```bash
 cd homework/task3
-python run.py <blind_test_folder> <output_predictions.csv>
+python run.py ./blind_example ./output_predictions.csv
 ```
 
-其中 `<blind_test_folder>` 包含 `history.csv` 与 `forecast.csv`（按 `case_id` 分组）。
+其中 `./blind_example` 替换为包含 `history.csv` 与 `forecast.csv`（按 `case_id` 分组）的盲测目录。
 
 ### 4.3 多季节滚动验证、消融实验、失败分析与高清图复现
 

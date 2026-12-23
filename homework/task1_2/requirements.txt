@@ -1,0 +1,21 @@
+# First & Second Tasks (PVOD) pinned verified dependency list
+# Verified on Windows 11 with Python 3.12.3 (CPU-only)
+# Install editable local package afterwards:
+#   pip install --no-build-isolation --no-deps -e packages/energy-expert
+numpy==2.2.6
+pandas==2.3.3
+scipy==1.15.3
+scikit-learn==1.10.0
+statsforecast==2.1.1
+mlforecast==1.1.0
+utilsforecast==0.2.17
+optuna==5.1.0
+lightgbm==4.7.0
+xgboost==3.5.0
+statsmodels==0.15.0
+coreforecast==0.0.20
+fugue==0.9.9
+matplotlib==3.11.2
+joblib==1.6.0
+hatchling>=1.25
+editables>=0.5

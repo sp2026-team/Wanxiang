@@ -40,6 +40,8 @@ def configure_matplotlib() -> None:
     plt.rcParams["font.sans-serif"] = [
         "Microsoft YaHei",
         "SimHei",
+        "Hiragino Sans GB",
+        "PingFang SC",
         "Noto Sans CJK SC",
         "DejaVu Sans",
     ]

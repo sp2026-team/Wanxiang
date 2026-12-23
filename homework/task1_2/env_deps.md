@@ -44,22 +44,36 @@
 | `statsmodels` | `0.15.0` | 统计建模底层依赖 |
 | `coreforecast` | `0.0.20` | `mlforecast` / `statsforecast` 底层加速核 |
 | `fugue` | `0.9.9` | `statsforecast` 通用接口依赖 |
-| `matplotlib` | `3.11.2` | 300 dpi 实验对比图与误差分析图绘制 |
+| `matplotlib` | `3.11.2` | 实验对比图与误差分析图绘制（自绘主图为 300 dpi，官方抽窗总览图 `task1_official_test_windows.png` 为 160 dpi） |
 | `joblib` | `1.6.0` | 模型序列化与并行工具 |
 
 ### 一键重建虚拟环境命令
 
-在仓库根目录执行（Windows PowerShell 示例；Linux/macOS 将 `.\.venv\Scripts\python.exe` 替换为 `./.venv/bin/python`）：
+精确锁定版本清单已保存于同目录 [`requirements.txt`](requirements.txt)（对应本组实测实验环境，区别于上游仓库 `packages/energy-expert/uv.lock` 中的完整开发环境）。
+
+**Windows PowerShell（在仓库根目录执行）：**
 
 ```powershell
-cd packages/energy-expert
+Set-Location packages/energy-expert
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install "numpy>=1.26,<2.3" "pandas>=2.2" "scipy<=1.15.3" "scikit-learn>=1.4" "matplotlib>=3.9" "statsforecast>=2.0.2" "mlforecast>=1.0.2" "utilsforecast>=0.2.15" "optuna>=4.5.0" "lightgbm>=4.6.0" "xgboost>=2.1.0" "joblib" "hatchling" "editables"
+.\.venv\Scripts\python.exe -m pip install -r ..\..\homework\task1_2\requirements.txt
 .\.venv\Scripts\python.exe -m pip install --no-build-isolation --no-deps -e .
+Set-Location ..\..
 ```
 
-> 若环境已安装 `uv` 且希望安装全量可选依赖，亦可直接执行官方命令：`uv sync --locked --group dev`。
+**macOS / Linux（在仓库根目录执行）：**
+
+```bash
+cd packages/energy-expert
+python3 -m venv .venv
+./.venv/bin/python -m pip install --upgrade pip
+./.venv/bin/python -m pip install -r ../../homework/task1_2/requirements.txt
+./.venv/bin/python -m pip install --no-build-isolation --no-deps -e .
+cd ../..
+```
+
+> 若环境已安装 `uv` 且希望安装上游全量开发环境（含与本实验略有差异的 `mlforecast 1.0.2` / `optuna 4.5.0` 等版本），可执行官方命令：`uv sync --locked --group dev`。
 
 ---
 
@@ -91,14 +105,16 @@ python -m venv .venv
   --season-length 96 --num-samples 3 --top-k 2 --plot --plot-seed 42
 ```
 
-**一键封装脚本（在仓库根目录运行，自动执行上述两条官方命令并归档全部 CSV 与 300 dpi 代表性测试窗口对比图至 `homework/task1_2/`）**：
+**一键封装脚本（在仓库根目录运行，自动执行上述两条官方命令并归档全部 CSV 与测试窗口对比图至 `homework/task1_2/`；自绘代表性窗口图为 300 dpi，官方 5 窗总览图为 160 dpi）**：
+
+```powershell
+# Windows PowerShell（仓库根目录）
+.\packages\energy-expert\.venv\Scripts\python.exe homework/task1_2/run_task1.py
+```
 
 ```bash
-# Python 方式（跨平台）
-packages/energy-expert/.venv/Scripts/python.exe homework/task1_2/run_task1.py
-
-# Shell 方式（Linux / macOS / Git Bash）
-bash homework/task1_2/run_task1.sh
+# macOS / Linux（仓库根目录）
+./packages/energy-expert/.venv/bin/python homework/task1_2/run_task1.py
 ```
 
 - **第一题关键参数**：`--h 96`（预测未来 24 小时）、`--step 96`（逐日推进 24 小时）、`--context 672`（预测输入上下文上限 7 天）、`--season-length 96`（日周期 96 点，同时作为 MASE 缩放滞后）、`--num-samples 3`（训练集内 Optuna 超参搜索试验次数）、`--top-k 2`（验证集前 2 名均进入测试集评估与集成）、`--plot-seed 42`（官方随机抽窗绘图种子）。
@@ -120,5 +136,5 @@ packages/energy-expert/.venv/Scripts/python.exe homework/task1_2/run_task2.py
 ## 6. 随机种子与确定性说明
 
 1. **官方绘图随机种子**：`--plot-seed 42`，用于 `plot_test_windows()` 在测试集公共窗口中无放回抽样 5 个展示窗口，结果完全固定。
-2. **原生 AutoML 调参确定性**：`eneygyexpert.native_automl.AutoMLForecastWindowAdapter` 底层调用 `mlforecast.auto.AutoMLForecast`，其内部默认使用 `optuna.samplers.TPESampler(seed=0)`，因此 `AutoRidge` 与 `AutoLGBM` 在相同依赖版本下多次运行得到的 Optuna 试验参数与得分**完全确定、逐位可复现**。
+2. **原生 AutoML 调参确定性**：`eneygyexpert.native_automl.AutoMLForecastWindowAdapter` 底层调用 `mlforecast.auto.AutoMLForecast`，其内部默认使用 `optuna.samplers.TPESampler(seed=0)`，因此 `AutoRidge` 与 `AutoLGBM` 在相同依赖版本与平台环境下复跑，所得 Optuna 试验参数与得分在给定数值精度内保持一致。
 3. **固定/框架搜索模型确定性**：`SeasonalNaive` 为确定性规则模型；`DirectRidgeNWP` 使用 `GridTunedWindowModel` 穷举有限网格并以解析闭式解 `np.linalg.solve` 求解岭回归，全程无任何随机性。

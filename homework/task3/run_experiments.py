@@ -18,7 +18,7 @@ import solution
 warnings.filterwarnings("ignore", category=RuntimeWarning)
 
 # Configure crisp CJK-capable publication styling
-plt.rcParams["font.sans-serif"] = ["Hiragino Sans GB", "Heiti TC", "Arial Unicode MS", "DejaVu Sans"]
+plt.rcParams["font.sans-serif"] = ["Hiragino Sans GB", "PingFang SC", "Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "Arial Unicode MS", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
 plt.rcParams["figure.dpi"] = 300
 plt.rcParams["savefig.dpi"] = 300
@@ -580,7 +580,7 @@ def main():
     ]
     # Panel (a): Expanding 4-Season
     ax = axes[0]
-    x_labels = ["春季 (5月)", "夏季 (8月)", "秋季 (10月)", "冬季 (12月*)"]
+    x_labels = ["春季 (5-6月)", "夏季 (7-8月)", "秋季 (10月)", "冬季 (12月*)"]
     cols_exp = ["Spring_May", "Summer_Aug", "Autumn_Oct", "Winter_Dec"]
     xs = np.arange(len(cols_exp))
     for mkey, mlab, col, ls, mk in plot_models:
@@ -588,13 +588,13 @@ def main():
         vals = [row[c] for c in cols_exp]
         lw = 2.6 if "Ours" in mkey else 1.7
         ax.plot(xs, vals, color=col, linestyle=ls, marker=mk, lw=lw, markersize=6.5, label=mlab)
-    # Oracle reference
+    # Observed-weather reference
     or_row = exp_df[exp_df["model"] == "Oracle_TrueState_Bound"].iloc[0]
-    ax.plot(xs, [or_row[c] for c in cols_exp], color="#222222", linestyle=":", lw=1.6, label="Oracle 真实状态理论下界")
+    ax.plot(xs, [or_row[c] for c in cols_exp], color="#222222", linestyle=":", lw=1.6, label="Oracle 实测气象对照")
     ax.set_xticks(xs)
     ax.set_xticklabels(x_labels, fontsize=10)
     ax.set_ylabel("三站平均 nMAE (%)", fontsize=10.5)
-    ax.set_title("(a) 严格时序扩展多季节验证（每季 12 样本，共 48 样本）", fontsize=11, fontweight="bold")
+    ax.set_title("(a) 严格时序扩展 4 季验证（主结果，共 48 样本）", fontsize=11, fontweight="bold")
     ax.grid(alpha=0.25, linestyle="--")
     ax.legend(frameon=False, fontsize=8.5, loc="upper right")
 
@@ -621,11 +621,11 @@ def main():
                 ax.text(rect.get_x() + rect.get_width() / 2, v + 0.06, f"{v:.2f}",
                         ha="center", va="bottom", fontsize=7.8, fontweight="bold", color="#1E7B1E")
     or_q = float(q_df[q_df["model"] == "Oracle_TrueState_Bound"]["Overall_nMAE"].iloc[0])
-    ax.axhline(or_q, color="#222222", linestyle="--", lw=1.3, label=f"全年 Oracle 下界 ({or_q:.2f}%)")
+    ax.axhline(or_q, color="#222222", linestyle="--", lw=1.3, label=f"Oracle 实测气象对照 ({or_q:.2f}%)")
     ax.set_xticks(xq)
     ax.set_xticklabels(q_labels, fontsize=9.8)
     ax.set_ylabel("三站平均 nMAE (%)", fontsize=10.5)
-    ax.set_title("(b) 全年 4 季度隔离交叉验证（132 样本，7 天隔离带）", fontsize=11, fontweight="bold")
+    ax.set_title("(b) 补充性 4 季度分块验证（非因果，132 样本）", fontsize=11, fontweight="bold")
     ax.grid(axis="y", alpha=0.25, linestyle="--")
     ax.legend(frameon=False, fontsize=8.2, ncol=2, loc="upper right")
 
@@ -635,28 +635,28 @@ def main():
 
     # --- Figure 3: Component Ablation & History-Length Regime Breakdown (H2 & H3) ---
     fig, axes = plt.subplots(1, 2, figsize=(14.5, 4.8))
-    # Panel (a): Progressive Component Ablation on Full-Year 4Q-CV
+    # Panel (a): Model Configurations & Ablation on Strictly-Causal Expanding 4-Season (48 samples)
     ax = axes[0]
     abl_order = [
         ("OrigRidge", "1. 原版岭回归"),
-        ("PhysicalPV_RawNWP", "2. +物理PV曲线\n(H1)"),
-        ("Stateless_NWPCalib", "3. +无状态NWP校准"),
-        ("HMM_NoHist_Mean", "4. +HMM隐状态混合\n(无历史)"),
-        ("HMM_7dHist_Mean", "5. +7天历史马尔可夫\n先验(H2,均值)"),
-        ("HMM_7dHist_Median_Ours", "6. +L1后验中位数\n(本文最终方法)"),
-        ("Oracle_TrueState_Bound", "参考: Oracle真实\n隐状态理论下界"),
+        ("PhysicalPV_RawNWP", "2. 物理PV曲线\n(原始NWP)"),
+        ("Stateless_NWPCalib", "3. 无状态NWP校准"),
+        ("HMM_NoHist_Mean", "4. HMM隐状态混合\n(无历史均值)"),
+        ("HMM_7dHist_Mean", "5. HMM+7天历史\n(均值)"),
+        ("HMM_7dHist_Median_Ours", "6. 本文方法\n(7天历史+中位数)"),
+        ("Oracle_TrueState_Bound", "参考: Oracle\n实测气象对照"),
     ]
     labels_a = [x[1] for x in abl_order]
-    vals_a = [float(abl_df[abl_df["model"] == x[0]]["FullYear_4QCV_132"].iloc[0]) for x in abl_order]
+    vals_a = [float(abl_df[abl_df["model"] == x[0]]["Expanding_4Season_48"].iloc[0]) for x in abl_order]
     colors_a = ["#C44E52", "#E07B53", "#E8A85A", "#7A9EC2", "#4C72B0", "#2CA02C", "#444444"]
     y_pos = np.arange(len(labels_a))
     bars = ax.barh(y_pos, vals_a, color=colors_a, height=0.62, edgecolor="white")
     ax.set_yticks(y_pos)
     ax.set_yticklabels(labels_a, fontsize=9.2)
     ax.invert_yaxis()
-    ax.set_xlabel("全年 4Q-CV 三站平均 nMAE (%)", fontsize=10.5)
-    ax.set_title("(a) 逐模块消融实验：各核心机制误差贡献拆解", fontsize=11, fontweight="bold")
-    ax.set_xlim(0, 3.75)
+    ax.set_xlabel("扩展 4 季严格时序验证三站平均 nMAE (%)", fontsize=10.5)
+    ax.set_title("(a) 不同模型配置与消融对比（严格时序 48 样本）", fontsize=11, fontweight="bold")
+    ax.set_xlim(0, 3.45)
     ax.grid(axis="x", alpha=0.25, linestyle="--")
     for bar, v in zip(bars, vals_a):
         ax.text(v + 0.05, bar.get_y() + bar.get_height() / 2, f"{v:.4f}%",
@@ -695,7 +695,7 @@ def main():
     ax.set_xlim(-0.4, 7.6)
     ax.set_ylim(1.90, 3.10)
     ax.set_ylabel("nMAE (%)", fontsize=10.5)
-    ax.set_title("(b) 历史窗口长度与天气状态持续/跃迁异质性分析 (H3)", fontsize=11, fontweight="bold")
+    ax.set_title("(b) 历史窗口长度与事后推断持续/跃迁分组分析 (4Q-CV)", fontsize=11, fontweight="bold")
     ax.grid(alpha=0.25, linestyle="--")
     ax.legend(frameon=False, fontsize=9.0, loc="upper right")
 
@@ -741,10 +741,10 @@ def main():
         ax.grid(alpha=0.25, linestyle="--")
         ax.legend(frameon=False, fontsize=8.3, loc="upper left")
 
-        # Annotate Bayesian prior -> NWP likelihood -> posterior in top-right box
+        # Annotate Bayesian prior -> NWP classifier posterior -> fused posterior in top-right box
         txt = (
             f"马尔可夫先验: [{rec['prior_s0']:.2f}, {rec['prior_s1']:.2f}, {rec['prior_s2']:.2f}]\n"
-            f"NWP似然概率: [{rec['nwp_p0']:.2f}, {rec['nwp_p1']:.2f}, {rec['nwp_p2']:.2f}]\n"
+            f"NWP分类后验: [{rec['nwp_p0']:.2f}, {rec['nwp_p1']:.2f}, {rec['nwp_p2']:.2f}]\n"
             f"融合后验分布: [{rec['post_s0']:.2f}, {rec['post_s1']:.2f}, {rec['post_s2']:.2f}]"
         )
         ax.text(0.98, 0.96, txt, transform=ax.transAxes, ha="right", va="top", fontsize=7.9,
