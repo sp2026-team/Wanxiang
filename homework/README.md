@@ -3,9 +3,9 @@
 - **小组 GitHub 组织账号**：`sp2026-team`
 - **Fork 仓库地址**：`https://github.com/sp2026-team/Wanxiang`（基线 Commit：`065315cc5542dcdc6963332a47c5f21e691dbae8`）
 - **成员与分工**：
-  - `@Arcuipher`（黄星宇）：第一题 Agentic Workflow 复现、第二题多方法多场景对比与误差分析、`homework/task1_2/` 代码与环境说明
-  - `@rehyper`（Hanbin Feng）：第三题隐状态未知条件下的次日光伏功率预测自主研究、`homework/task3/solution.py` 实现、多季节验证与消融/失败分析
-  - `@Clarence214`：代码与实验审核合并、实验报告撰写、7 分钟课堂汇报 PPT 制作、总运行依赖说明与最终提交
+  - `@Arcuipher`（黄星宇，2452505）：第一题 Agentic Workflow 复现、第二题多方法多场景对比与误差分析、`homework/task1_2/` 代码与环境说明
+  - `@rehyper`（冯涵彬，2452500）：第三题隐状态未知条件下的次日光伏功率预测自主研究、`homework/task3/solution.py` 实现、多季节验证与消融/失败分析
+  - `@Clarence214`（晁健翔，2454343）：代码与实验审核合并、实验报告撰写、7 分钟课堂汇报 PPT 制作、总运行依赖说明与最终提交
 
 ---
 
