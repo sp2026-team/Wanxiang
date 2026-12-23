@@ -1,0 +1,10 @@
+model,Default_Dec_12,Expanding_4Season_48,FullYear_4QCV_132,RelGain_vs_Orig_Dec_pct,RelGain_vs_Orig_Exp4S_pct,RelGain_vs_Orig_4QCV_pct
+SeasonalNaive,2.4727,4.0524,3.573,-34.51,-41.56,-9.68
+OrigRidge,1.8383,2.8626,3.2576,0.0,0.0,0.0
+PhysicalPV_RawNWP,2.2119,2.8654,2.9964,-20.32,-0.1,8.02
+Stateless_NWPCalib,1.8215,2.8096,2.9422,0.91,1.85,9.68
+HMM_NoHist_Mean,1.6371,2.5609,2.6694,10.94,10.54,18.06
+HMM_NoHist_Median,1.5905,2.5403,2.5717,13.48,11.26,21.06
+HMM_7dHist_Mean,1.4946,2.2105,2.3099,18.7,22.78,29.09
+HMM_7dHist_Median_Ours,1.397,2.0826,2.2368,24.01,27.25,31.34
+Oracle_TrueState_Bound,1.2591,1.918,2.0305,31.51,33.0,37.67
