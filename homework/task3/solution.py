@@ -28,7 +28,6 @@ from sklearn.linear_model import HuberRegressor, LogisticRegression
 RANDOM_SEED = 42
 N_STATES = 3
 N_EM_ITER = 50
-LOGISTIC_C = 1.0
 
 
 # ---------------------------------------------------------------------------
@@ -333,7 +332,7 @@ def fit(train):
             zn_sd = np.maximum(zn.std(axis=0), 1e-6)
             zn_s = np.clip((zn - zn_mu) / zn_sd, -3.5, 3.5)
 
-            clf = LogisticRegression(C=LOGISTIC_C, max_iter=500, random_state=RANDOM_SEED)
+            clf = LogisticRegression(max_iter=500, random_state=RANDOM_SEED)
             clf.fit(np.repeat(zn_s, N_STATES, axis=0), np.tile(np.arange(N_STATES), len(zn_s)), sample_weight=gamma.ravel())
 
             # Internal 4-fold time-blocked CV to calibrate NWP likelihood tempering tau
@@ -346,7 +345,7 @@ def fit(train):
                 tr_mask[va] = False
                 if tr_mask.sum() < 25 or len(va) == 0:
                     continue
-                c_cv = LogisticRegression(C=LOGISTIC_C, max_iter=500, random_state=RANDOM_SEED)
+                c_cv = LogisticRegression(max_iter=500, random_state=RANDOM_SEED)
                 c_cv.fit(
                     np.repeat(zn_s[tr_mask], N_STATES, axis=0),
                     np.tile(np.arange(N_STATES), tr_mask.sum()),

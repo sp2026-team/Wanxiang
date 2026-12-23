@@ -40,7 +40,7 @@ pip install -r homework/task3/requirements.txt
 
 - **全局随机种子**：`RANDOM_SEED = 42`（定义于 `solution.py` 第 27 行）
   - 用于无监督高斯 HMM 参数初始化的 `KMeans(n_clusters=3, n_init=20, random_state=42)`；
-  - 用于 NWP 判别式似然比分类器的 `LogisticRegression(C=1.0, max_iter=500, random_state=42)`（含内部 4 折时间块交叉验证校准温度 $\tau$）。
+  - 用于 NWP 判别式似然比分类器的 `LogisticRegression(max_iter=500, random_state=42)`（默认 L2 正则强度 1.0，兼容 `scikit-learn` 1.6–1.10+ 且无废弃参数警告；含内部 4 折时间块交叉验证校准温度 $\tau$）。
 - 其余步骤（晴空几何优化、NOCT 物理曲线 L1 拟合、Baum-Welch EM、前向滤波、Huber 日内回归、混合高斯后验中位数二分求解）均为确定性算法。多次重复运行 `python run.py` 结果逐位一致。
 
 ---
