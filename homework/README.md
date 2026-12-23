@@ -1,0 +1,104 @@
+# 《随机过程》期末考核作业 · 运行环境、依赖与复现说明
+
+- **小组 GitHub 组织账号**：`sp2026-team`
+- **Fork 仓库地址**：`https://github.com/sp2026-team/Wanxiang`（基线 Commit：`065315cc5542dcdc6963332a47c5f21e691dbae8`）
+- **成员与分工**：
+  - `@Arcuipher`（黄星宇）：第一题 Agentic Workflow 复现、第二题多方法多场景对比与误差分析、`homework/task1_2/` 代码与环境说明
+  - `@rehyper`（Hanbin Feng）：第三题隐状态未知条件下的次日光伏功率预测自主研究、`homework/task3/solution.py` 实现、多季节验证与消融/失败分析
+  - `@Clarence214`：代码与实验审核合并、实验报告撰写、7 分钟课堂汇报 PPT 制作、总运行依赖说明与最终提交
+
+---
+
+## 一、提交目录结构
+
+```text
+homework/
+├── README.md                          # 本文件：总目录索引、运行环境与复现说明
+├── report/
+│   ├── 随机过程期末实验报告.docx       # 实验报告（Word 源文件）
+│   ├── 随机过程期末实验报告.pdf        # 实验报告（同源导出 PDF）
+│   ├── 随机过程期末汇报.pptx           # 7 分钟课堂汇报 PPT
+│   └── 随机过程期末汇报.pdf            # 汇报 PPT（同源导出 PDF）
+├── task1_2/                           # 第一、二题（路线 B · packages/energy-expert）
+│   ├── run_task1.py / run_task1.sh    # 第一题一键复现脚本
+│   ├── run_task2.py                   # 第二题多方法多场景对比与误差分析脚本
+│   ├── env_deps.md                    # 第一、二题精确环境与依赖清单
+│   ├── summary.md                     # 第一、二题实验记录与分析素材
+│   ├── results/                       # 原始验证/测试指标 CSV 与元数据 JSON
+│   └── figures/                       # 300 dpi 对比图与误差分析图
+└── task3/                             # 第三题（独立盲测接口，与 energy-expert 解耦）
+    ├── run.py                         # 学生包原版评测脚本（字节级未修改）
+    ├── solution.py                    # 自主预测算法（fit / predict 接口）
+    ├── run_experiments.py             # 多季节滚动验证、消融、失败分析与作图脚本
+    ├── requirements.txt               # 第三题依赖清单
+    ├── env_deps.md                    # 第三题环境、数据放置与随机种子说明
+    ├── summary.md                     # 第三题研究方案与实验分析素材
+    ├── results/                       # 7 份原始实验结果 CSV
+    └── figures/                       # 4 张 300 dpi 实验图表
+```
+
+---
+
+## 二、数据存放位置
+
+| 对应题目 | 数据文件 | 存放位置 | 说明 |
+| --- | --- | --- | --- |
+| 第一、二题 | `station00.csv` | `packages/energy-expert/dataset/PVOD/station00.csv` | 仓库自带（28,896 行，清洗连续段 15,802 行，15 分钟间隔） |
+| 第三题 | `train.csv` | `homework/task3/train.csv` | 从课程学生包 `Wanxiang_PV_Student.zip` 解压后放入（未提交至公开仓库，已在 `.gitignore` 排除） |
+
+---
+
+## 三、运行环境、核心依赖与复现命令
+
+### 1. 第一、二题（PVOD 滚动评测与多场景对比）
+
+- **实测环境**：Windows 11，Python `3.12.3`（纯 CPU 运行，无需 LLM API Key 或预训练权重）。
+- **核心依赖**：`eneygyexpert==0.1.0` (editable)、`numpy==2.2.6`、`pandas==2.3.3`、`scipy==1.15.3`、`scikit-learn==1.10.0`、`statsforecast==2.1.1`、`mlforecast==1.1.0`、`utilsforecast==0.2.17`、`optuna==5.1.0`、`lightgbm==4.7.0`、`xgboost==3.5.0`、`matplotlib==3.11.2`、`joblib==1.6.0`（完整清单见 `homework/task1_2/env_deps.md`）。
+- **重建环境**（Linux/macOS 将 `.\.venv\Scripts\python.exe` 换为 `./.venv/bin/python`）：
+
+```bash
+cd packages/energy-expert
+python -m venv .venv
+./.venv/bin/python -m pip install --upgrade pip
+./.venv/bin/python -m pip install "numpy>=1.26,<2.3" "pandas>=2.2" "scipy<=1.15.3" "scikit-learn>=1.4" "matplotlib>=3.9" "statsforecast>=2.0.2" "mlforecast>=1.0.2" "utilsforecast>=0.2.15" "optuna>=4.5.0" "lightgbm>=4.6.0" "xgboost>=2.1.0" "joblib" "hatchling" "editables"
+./.venv/bin/python -m pip install --no-build-isolation --no-deps -e .
+```
+
+- **运行命令**（仓库根目录执行）：
+
+```bash
+# 第一题：执行官方 quickstart 与 PVOD SeasonalNaive/AutoRidge 滚动评测并出图
+packages/energy-expert/.venv/bin/python homework/task1_2/run_task1.py
+
+# 第二题：执行 4 模型（SeasonalNaive/AutoRidge/AutoLGBM/DirectRidgeNWP）双场景评测与误差分析
+packages/energy-expert/.venv/bin/python homework/task1_2/run_task2.py
+```
+
+### 2. 第三题（隐状态未知条件下的次日功率预测）
+
+- **实测环境**：macOS (arm64)，兼容 Python `3.9–3.13`（在 Python `3.9.6` + `scikit-learn 1.6.1` 及 Python `3.13` + `scikit-learn 1.10.0` 均已离线验证通过，零警告，单次 `run.py` 耗时约 2–3 秒）。
+- **核心依赖**（见 `homework/task3/requirements.txt`）：`numpy==2.0.2`、`pandas==2.3.3`、`scipy==1.13.1`、`scikit-learn==1.6.1`；扩展绘图脚本另需 `matplotlib==3.9.4`。
+- **安装与运行**：
+
+```bash
+python3 -m venv .venv_task3
+source .venv_task3/bin/activate
+pip install -r homework/task3/requirements.txt
+
+# 将学生包 train.csv 放至 homework/task3/train.csv 后运行：
+cd homework/task3
+python run.py                                # 官方本地验证：SeasonalNaive 2.4727% / solution 1.3970%
+python run.py <blind_dir> <output_pred.csv>  # 教师端正式盲测接口（run.py 未修改）
+python run_experiments.py                    # 复现 4 季扩展验证、全年 4Q-CV、消融、失败分析与图表
+```
+
+---
+
+## 四、随机种子汇总
+
+| 模块 | 随机种子设置 | 作用范围 |
+| --- | --- | --- |
+| 第一题绘图抽窗 | `--plot-seed 42`（`PLOT_SEED = 42`） | `plot_test_windows()` 随机抽样 5 个测试窗口 |
+| 第一、二题原生 AutoML | `optuna.samplers.TPESampler(seed=0)`（`mlforecast` 默认） | `AutoRidge`、`AutoLGBM` 训练集内超参搜索（`num_samples=3`） |
+| 第二题 `DirectRidgeNWP` | 无随机性 | 有限网格枚举 + 岭回归闭式解 |
+| 第三题 `solution.py` | `RANDOM_SEED = 42` | HMM `KMeans(n_clusters=3, n_init=20, random_state=42)` 与 NWP `LogisticRegression(max_iter=500, random_state=42)`；其余优化与二分求解均为确定性算法 |
