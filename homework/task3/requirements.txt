@@ -1,0 +1,8 @@
+# Core runtime dependencies for run.py + solution.py
+numpy==2.0.2
+pandas==2.3.3
+scipy==1.13.1
+scikit-learn==1.6.1
+
+# Optional plotting dependency (only required for run_experiments.py)
+matplotlib==3.9.4

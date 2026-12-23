@@ -1,0 +1,4 @@
+# Course-provided student package dataset (place train.csv here per env_deps.md)
+train.csv
+__pycache__/
+*.pyc
