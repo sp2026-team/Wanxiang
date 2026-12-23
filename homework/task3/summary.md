@@ -6,7 +6,7 @@
 
 ## 1. 数据探索（EDA）核心发现
 
-对 `train.csv`（A、B、C 三个模拟场站，2025 年全年共 105,120 行，每站 365 天 × 96 点，15 分钟粒度，无缺失值）的统计分析得出以下四项结构特征（详见 [`results/eda_site_states.csv`](results/eda_site_states.csv) 与 [`figures/fig1_eda_hmm_regimes.png`](figures/fig1_eda_hmm_regimes.png)）：
+对 `train.csv`（A、B、C 三个模拟场站，2025 年全年共 105,120 行，每站 365 天 × 96 点，15 分钟粒度，无缺失值）的统计分析得到以下四点观察（详见 [`results/eda_site_states.csv`](results/eda_site_states.csv) 与 [`figures/fig1_eda_hmm_regimes.png`](figures/fig1_eda_hmm_regimes.png)）：
 
 1. **三站装机容量与气候分布存在差异，且日晴空指数线性相关性较弱**：
    - 场站 A（8 MW）晴朗占比最高（44.9%，阴天 15.3%）；场站 B（15 MW）三类天气较均衡（阴天 36.4%、多云 38.4%、晴朗 25.2%）；场站 C（25 MW）阴天占比最高（48.2%）。
@@ -38,7 +38,7 @@
 
 ## 3. 算法原理与文献溯源
 
-本方法实现在 [`solution.py`](solution.py)，固定全局随机种子 `RANDOM_SEED = 42`，完全离线、按场站独立拟合，分四步完成预测：
+本方法实现在 [`solution.py`](solution.py)，固定全局随机种子 `RANDOM_SEED = 42`，离线按场站独立拟合，分四步完成预测：
 
 1. **周期晴空包络与谐波温度基线**：参考太阳辐照预测中晴空指数归一化的通用思路 [2]，自行构建 5 参数按年周期平滑太阳几何晴空包络（太阳高度角 $\sin\alpha \le 0$ 时置 $G_{\mathrm{cs}}=0$）及相位锚定 1 阶谐波温度基线，便于平滑外推至跨年盲测日期。
 2. **L1 损失三参数物理 PV 近似曲线**：借鉴 PVWatts 的组件温度衰减思想 [3]，在训练集白天实测点上以 L1 损失拟合 $\hat{p}(G, T) = \mathrm{clip}(w_1 g + w_2 g(T - 25) + w_3 g^2, 0, 1)$（$g = G/1000$），夜间 $\mathrm{nwp\_ghi} \le 0$ 时严格置零。

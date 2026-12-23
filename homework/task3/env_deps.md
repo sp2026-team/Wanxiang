@@ -1,6 +1,6 @@
 # 第三题运行环境、依赖与复现说明
 
-本文档说明 `homework/task3/` 下第三题预测程序（`solution.py`）及多季节验证/消融/画图脚本（`run_experiments.py`）的离线运行环境、依赖版本、数据存放路径、运行命令与随机种子。第三题与 `packages/energy-expert` 完全解耦，仅需轻量级标准科学计算库即可完全离线运行。
+本文档说明 `homework/task3/` 下第三题预测程序（`solution.py`）及多季节验证、消融与作图脚本（`run_experiments.py`）的运行环境、依赖版本、数据存放路径、运行命令与随机种子。第三题独立于 `packages/energy-expert`，仅需常见科学计算库即可离线运行。
 
 ---
 
@@ -61,7 +61,7 @@ cd homework/task3
 python run.py
 ```
 
-**预期输出（完全离线，单次耗时约 2.7 秒）**：
+**本地运行输出（单次约 2–3 秒）**：
 
 ```text
 SeasonalNaive validation nMAE = 2.4727%
@@ -90,10 +90,8 @@ python run_experiments.py
 
 ---
 
-## 5. 盲测合规与防泄漏自查清单
+## 5. 盲测接口说明
 
-- [x] `homework/task3/run.py` 与学生包原版字节级完全一致，未做任何修改。
-- [x] `solution.py` 内部**从不读取** `train.csv` 或任何外部文件，仅使用 `fit(train)` 与 `predict(models, history, forecast)` 传入的 DataFrame。
-- [x] `predict()` 不访问 `forecast` 中的任何实测列（仅使用 `site`、`time`、`capacity_mw`、`nwp_ghi`、`nwp_temp`），且不修改 `models` 状态、不在样本间共享任何测试信息。
-- [x] 输出严格为形状 `(96,)`、全为有限浮点数、非负且不超过 `capacity_mw` 的功率预测（MW），并严格保持 `forecast` 原始行顺序。
-- [x] 全流程完全离线执行，无任何网络请求或外部 API 调用。
+- `homework/task3/run.py` 沿用学生包原版脚本。
+- `solution.py` 仅使用 `fit(train)` 与 `predict(models, history, forecast)` 传入的 DataFrame，不读取外部文件，不访问 `forecast` 中的实测列，也不修改已拟合的 `models` 或跨样本共享信息。
+- 输出为形状 `(96,)` 的有限非负功率预测（MW，不超过 `capacity_mw`），按 `forecast` 原行顺序返回，全程离线运行。
