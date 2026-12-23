@@ -24,16 +24,16 @@ homework/
 │   ├── run_task2.py                   # 第二题多方法多场景对比与误差分析脚本
 │   ├── requirements.txt               # 第一、二题锁定版本依赖清单
 │   ├── env_deps.md                    # 第一、二题精确环境与依赖说明
-│   ├── summary.md                     # 第一、二题实验记录与分析素材
+│   ├── summary.md                     # 第一、二题实验记录与分析
 │   ├── results/                       # 原始验证/测试指标 CSV 与元数据 JSON
 │   └── figures/                       # 实验对比图与误差分析图
 └── task3/                             # 第三题（独立盲测接口，与 energy-expert 解耦）
-    ├── run.py                         # 学生包原版评测脚本（字节级未修改）
+    ├── run.py                         # 学生包原版评测脚本
     ├── solution.py                    # 自主预测算法（fit / predict 接口）
     ├── run_experiments.py             # 多季节滚动验证、消融、失败分析与作图脚本
     ├── requirements.txt               # 第三题锁定版本依赖清单
     ├── env_deps.md                    # 第三题环境、数据放置与随机种子说明
-    ├── summary.md                     # 第三题研究方案与实验分析素材
+    ├── summary.md                     # 第三题实验记录与分析
     ├── results/                       # 7 份原始实验结果 CSV
     └── figures/                       # 4 张 300 dpi 实验图表
 ```
@@ -124,7 +124,7 @@ cd homework/task3
 cd ../..
 ```
 
-**教师端正式盲测接口说明**（普通复现无需执行；`run.py` 未做任何修改）：
+**教师端正式盲测接口说明**（普通复现无需执行）：
 
 ```bash
 # 在 homework/task3 目录下，将 ./blind_example 替换为包含 history.csv 与 forecast.csv 的目录
