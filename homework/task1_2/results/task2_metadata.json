@@ -1,0 +1,98 @@
+{
+  "h96_boundaries": {
+    "train_end": "2019-04-08 19:30:00",
+    "validation_start": "2019-04-08 19:45:00",
+    "validation_end": "2019-05-11 17:30:00",
+    "test_start": "2019-05-11 17:45:00",
+    "test_end": "2019-06-13 15:45:00"
+  },
+  "h96_inner_n_windows": 91,
+  "h96_selected_models": [
+    "DirectRidgeNWP",
+    "AutoRidge",
+    "SeasonalNaive",
+    "AutoLGBM"
+  ],
+  "h96_ensemble_weights": {
+    "DirectRidgeNWP": 0.3475073361596604,
+    "AutoRidge": 0.2459895320539342,
+    "SeasonalNaive": 0.241692638098616,
+    "AutoLGBM": 0.1648104936877894
+  },
+  "h48_boundaries": {
+    "train_end": "2019-04-08 19:30:00",
+    "validation_start": "2019-04-08 19:45:00",
+    "validation_end": "2019-05-11 17:30:00",
+    "test_start": "2019-05-11 17:45:00",
+    "test_end": "2019-06-13 15:45:00"
+  },
+  "h48_inner_n_windows": 183,
+  "h48_selected_models": [
+    "DirectRidgeNWP",
+    "SeasonalNaive",
+    "AutoLGBM",
+    "AutoRidge"
+  ],
+  "h48_ensemble_weights": {
+    "DirectRidgeNWP": 0.4313246825212321,
+    "SeasonalNaive": 0.2899593862979028,
+    "AutoLGBM": 0.1415396266232342,
+    "AutoRidge": 0.13717630455763094
+  },
+  "weather_split_criteria": {
+    "clear_irr_mean_min": 280.0,
+    "clear_irr_d2d_max": 70.0,
+    "clear_windows": 14,
+    "cloudy_volatile_windows": 18
+  },
+  "direct_ridge_h96_selected_params": {
+    "historical_covariate_cols": [
+      "lmd_totalirrad",
+      "lmd_diffuseirrad",
+      "lmd_temperature",
+      "lmd_pressure",
+      "lmd_winddirection",
+      "lmd_windspeed"
+    ],
+    "future_covariate_cols": [
+      "nwp_globalirrad",
+      "nwp_directirrad",
+      "nwp_temperature",
+      "nwp_humidity",
+      "nwp_windspeed",
+      "nwp_winddirection",
+      "nwp_pressure"
+    ],
+    "lags": 4,
+    "context_length": 672,
+    "alpha": 10.0,
+    "lower_bound": 0.0,
+    "upper_bound": null
+  },
+  "direct_ridge_h48_selected_params": {
+    "historical_covariate_cols": [
+      "lmd_totalirrad",
+      "lmd_diffuseirrad",
+      "lmd_temperature",
+      "lmd_pressure",
+      "lmd_winddirection",
+      "lmd_windspeed"
+    ],
+    "future_covariate_cols": [
+      "nwp_globalirrad",
+      "nwp_directirrad",
+      "nwp_temperature",
+      "nwp_humidity",
+      "nwp_windspeed",
+      "nwp_winddirection",
+      "nwp_pressure"
+    ],
+    "lags": 8,
+    "context_length": 672,
+    "alpha": 10.0,
+    "lower_bound": 0.0,
+    "upper_bound": null
+  },
+  "auto_ridge_h96_selected_params": "{'model_params': {'fit_intercept': False, 'alpha': 4.562047171833269}, 'mlf_init_params': {'lags': [96], 'target_transforms': [<mlforecast.target_transforms.Differences object at 0x0000029C0101C740>, <mlforecast.target_transforms.LocalStandardScaler object at 0x0000029C0101F4D0>], 'lag_transforms': None, 'date_features': None, 'num_threads': 1}, 'mlf_fit_params': {}}",
+  "auto_lgbm_h96_selected_params": "{'model_params': {'bagging_freq': 1, 'learning_rate': 0.05, 'verbosity': -1, 'n_estimators': 80, 'lambda_l1': 8.5760555256054e-05, 'lambda_l2': 0.0189968136862103, 'num_leaves': 2, 'feature_fraction': 0.8333833577228338, 'bagging_fraction': 0.8353189348090797, 'objective': 'l1'}, 'mlf_init_params': {'lags': [96], 'target_transforms': [<mlforecast.target_transforms.GlobalSklearnTransformer object at 0x0000029C0101C6E0>, <mlforecast.target_transforms.Differences object at 0x0000029C0101FBF0>, <mlforecast.target_transforms.LocalStandardScaler object at 0x0000029C0101D130>], 'lag_transforms': {1: [ExponentiallyWeightedMean(alpha=0.9)]}, 'date_features': None, 'num_threads': 1}, 'mlf_fit_params': {}}"
+}
