@@ -1,3 +1,14 @@
+> **《随机过程》期末考核作业提交入口 · 小组 `sp2026-team`**
+> 成员：晁健翔（2454343，`@Clarence214`）· 黄星宇（2452505，`@Arcuipher`）· 冯涵彬（2452500，`@rehyper`）
+>
+> - **总目录、环境依赖与复现说明**：[`homework/README.md`](homework/README.md)
+> - **实验报告**：[`随机过程期末实验报告.pdf`](homework/report/随机过程期末实验报告.pdf) · [`.docx`](homework/report/随机过程期末实验报告.docx)
+> - **7 分钟课堂汇报 PPT**：[`随机过程期末汇报.pdf`](homework/report/随机过程期末汇报.pdf) · [`.pptx`](homework/report/随机过程期末汇报.pptx)
+> - **第一、二题代码与结果（PVOD）**：[`homework/task1_2/`](homework/task1_2/)
+> - **第三题盲测代码与实验（HMM）**：[`homework/task3/`](homework/task3/)（含 [`solution.py`](homework/task3/solution.py) 与未修改原版 [`run.py`](homework/task3/run.py)）
+
+---
+
 [中文](README.md) | [English](README.en.md)
 
 <div align="center">
