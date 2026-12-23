@@ -22,15 +22,16 @@ homework/
 ├── task1_2/                           # 第一、二题（路线 B · packages/energy-expert）
 │   ├── run_task1.py / run_task1.sh    # 第一题一键复现脚本
 │   ├── run_task2.py                   # 第二题多方法多场景对比与误差分析脚本
-│   ├── env_deps.md                    # 第一、二题精确环境与依赖清单
+│   ├── requirements.txt               # 第一、二题锁定版本依赖清单
+│   ├── env_deps.md                    # 第一、二题精确环境与依赖说明
 │   ├── summary.md                     # 第一、二题实验记录与分析素材
 │   ├── results/                       # 原始验证/测试指标 CSV 与元数据 JSON
-│   └── figures/                       # 300 dpi 对比图与误差分析图
+│   └── figures/                       # 实验对比图与误差分析图
 └── task3/                             # 第三题（独立盲测接口，与 energy-expert 解耦）
     ├── run.py                         # 学生包原版评测脚本（字节级未修改）
     ├── solution.py                    # 自主预测算法（fit / predict 接口）
     ├── run_experiments.py             # 多季节滚动验证、消融、失败分析与作图脚本
-    ├── requirements.txt               # 第三题依赖清单
+    ├── requirements.txt               # 第三题锁定版本依赖清单
     ├── env_deps.md                    # 第三题环境、数据放置与随机种子说明
     ├── summary.md                     # 第三题研究方案与实验分析素材
     ├── results/                       # 7 份原始实验结果 CSV
@@ -50,46 +51,84 @@ homework/
 
 ## 三、运行环境、核心依赖与复现命令
 
+全部代码均支持离线纯 CPU 运行，不依赖 LLM API Key 或在线模型权重。
+
 ### 1. 第一、二题（PVOD 滚动评测与多场景对比）
 
-- **实测环境**：Windows 11，Python `3.12.3`（纯 CPU 运行，无需 LLM API Key 或预训练权重）。
-- **核心依赖**：`eneygyexpert==0.1.0` (editable)、`numpy==2.2.6`、`pandas==2.3.3`、`scipy==1.15.3`、`scikit-learn==1.10.0`、`statsforecast==2.1.1`、`mlforecast==1.1.0`、`utilsforecast==0.2.17`、`optuna==5.1.0`、`lightgbm==4.7.0`、`xgboost==3.5.0`、`matplotlib==3.11.2`、`joblib==1.6.0`（完整清单见 `homework/task1_2/env_deps.md`）。
-- **重建环境**（Linux/macOS 将 `.\.venv\Scripts\python.exe` 换为 `./.venv/bin/python`）：
+- **实测环境**：Windows 11，Python `3.12.3`（独立虚拟环境 `packages/energy-expert/.venv`）。
+- **锁定依赖清单**：见 `homework/task1_2/requirements.txt`（区别于上游完整开发环境 `packages/energy-expert/uv.lock`，仅安装本实验实测版本并可编辑安装内置包 `eneygyexpert==0.1.0`）。
 
-```bash
-cd packages/energy-expert
+**Windows PowerShell（从仓库根目录执行）：**
+
+```powershell
+# 1. 创建环境并安装锁定依赖
+Set-Location packages/energy-expert
 python -m venv .venv
-./.venv/bin/python -m pip install --upgrade pip
-./.venv/bin/python -m pip install "numpy>=1.26,<2.3" "pandas>=2.2" "scipy<=1.15.3" "scikit-learn>=1.4" "matplotlib>=3.9" "statsforecast>=2.0.2" "mlforecast>=1.0.2" "utilsforecast>=0.2.15" "optuna>=4.5.0" "lightgbm>=4.6.0" "xgboost>=2.1.0" "joblib" "hatchling" "editables"
-./.venv/bin/python -m pip install --no-build-isolation --no-deps -e .
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r ..\..\homework\task1_2\requirements.txt
+.\.venv\Scripts\python.exe -m pip install --no-build-isolation --no-deps -e .
+Set-Location ..\..
+
+# 2. 回到仓库根目录运行第一、二题
+.\packages\energy-expert\.venv\Scripts\python.exe homework/task1_2/run_task1.py
+.\packages\energy-expert\.venv\Scripts\python.exe homework/task1_2/run_task2.py
 ```
 
-- **运行命令**（仓库根目录执行）：
+**macOS / Linux（从仓库根目录执行）：**
 
 ```bash
-# 第一题：执行官方 quickstart 与 PVOD SeasonalNaive/AutoRidge 滚动评测并出图
-packages/energy-expert/.venv/bin/python homework/task1_2/run_task1.py
+# 1. 创建环境并安装锁定依赖
+cd packages/energy-expert
+python3 -m venv .venv
+./.venv/bin/python -m pip install --upgrade pip
+./.venv/bin/python -m pip install -r ../../homework/task1_2/requirements.txt
+./.venv/bin/python -m pip install --no-build-isolation --no-deps -e .
+cd ../..
 
-# 第二题：执行 4 模型（SeasonalNaive/AutoRidge/AutoLGBM/DirectRidgeNWP）双场景评测与误差分析
-packages/energy-expert/.venv/bin/python homework/task1_2/run_task2.py
+# 2. 回到仓库根目录运行第一、二题
+./packages/energy-expert/.venv/bin/python homework/task1_2/run_task1.py
+./packages/energy-expert/.venv/bin/python homework/task1_2/run_task2.py
 ```
 
 ### 2. 第三题（隐状态未知条件下的次日功率预测）
 
-- **实测环境**：macOS (arm64)，兼容 Python `3.9–3.13`（在 Python `3.9.6` + `scikit-learn 1.6.1` 及 Python `3.13` + `scikit-learn 1.10.0` 均已离线验证通过，零警告，单次 `run.py` 耗时约 2–3 秒）。
-- **核心依赖**（见 `homework/task3/requirements.txt`）：`numpy==2.0.2`、`pandas==2.3.3`、`scipy==1.13.1`、`scikit-learn==1.6.1`；扩展绘图脚本另需 `matplotlib==3.9.4`。
-- **安装与运行**：
+- **推荐环境与锁定依赖**：Python `3.11` 或 `3.12`（亦已在 macOS arm64 Python `3.9.6` 上验证），使用 `homework/task3/requirements.txt` 安装锁定版本：`numpy==2.0.2`、`pandas==2.3.3`、`scipy==1.13.1`、`scikit-learn==1.6.1`；扩展绘图脚本 `run_experiments.py` 另需 `matplotlib==3.9.4`。
+- **Python 3.13 实测说明**：`numpy==2.0.2` 与 `scipy==1.13.1` 无 Python 3.13 预编译 wheel；若使用 Python `3.13`，可安装较新版本依赖（已在 Python `3.13.18` + `numpy 2.5.5` + `pandas 3.1.2` + `scipy 1.18.1` + `scikit-learn 1.10.0` 上离线复测通过，结果一致）。
+- **前置步骤**：将学生包中的 `train.csv` 复制到 `homework/task3/train.csv`。`run.py` 使用相对路径读取 `train.csv`，运行前须切换到 `homework/task3` 目录。
+
+**Windows PowerShell（从仓库根目录执行）：**
+
+```powershell
+# 1. 创建独立虚拟环境并安装依赖
+python -m venv .venv_task3
+.\.venv_task3\Scripts\python.exe -m pip install -r homework/task3/requirements.txt
+
+# 2. 进入 homework/task3 运行本地验证与全套扩展实验
+Set-Location homework/task3
+& ..\..\.venv_task3\Scripts\python.exe run.py
+& ..\..\.venv_task3\Scripts\python.exe run_experiments.py
+Set-Location ..\..
+```
+
+**macOS / Linux（从仓库根目录执行）：**
 
 ```bash
+# 1. 创建独立虚拟环境并安装依赖
 python3 -m venv .venv_task3
-source .venv_task3/bin/activate
-pip install -r homework/task3/requirements.txt
+./.venv_task3/bin/python -m pip install -r homework/task3/requirements.txt
 
-# 将学生包 train.csv 放至 homework/task3/train.csv 后运行：
+# 2. 进入 homework/task3 运行本地验证与全套扩展实验
 cd homework/task3
-python run.py                                # 官方本地验证：SeasonalNaive 2.4727% / solution 1.3970%
-python run.py <blind_dir> <output_pred.csv>  # 教师端正式盲测接口（run.py 未修改）
-python run_experiments.py                    # 复现 4 季扩展验证、全年 4Q-CV、消融、失败分析与图表
+../../.venv_task3/bin/python run.py
+../../.venv_task3/bin/python run_experiments.py
+cd ../..
+```
+
+**教师端正式盲测接口说明**（普通复现无需执行；`run.py` 未做任何修改）：
+
+```bash
+# 在 homework/task3 目录下，将 ./blind_example 替换为包含 history.csv 与 forecast.csv 的目录
+python run.py ./blind_example ./output_predictions.csv
 ```
 
 ---

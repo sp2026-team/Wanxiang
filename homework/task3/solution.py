@@ -8,9 +8,8 @@ Method overview (strictly leak-free, offline, deterministic with RANDOM_SEED=42)
 3. Unsupervised K=3 daily Gaussian Hidden Markov Model (Baum-Welch EM on observed daily
    clearness index, intraday volatility, intraday std, and temperature anomaly) to learn
    latent weather regimes (Overcast, Partly Cloudy, Clear) and site transition matrix A.
-4. Calibrated discriminative NWP likelihood ratio p(z_nwp | S_t) / p(S_t) with internal
-   4-fold time-blocked cross-validation for likelihood tempering tau (preventing
-   overconfidence from correlated NWP features and tail-flipping).
+4. Calibrated discriminative NWP likelihood ratio P(S_t | z_nwp) / P(S_t) with internal
+   4-fold time-blocked cross-validation for likelihood scaling factor tau.
 5. Online inference: Forward-filter 7-day history -> one-step Markov prior P(S_t | H)
    -> Bayesian fusion with forecast-day NWP likelihood -> posterior P(S_t | H, NWP).
 6. State-conditioned multi-scale intraday clearness calibration (Huber regression) +
